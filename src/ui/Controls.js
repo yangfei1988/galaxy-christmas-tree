@@ -10,19 +10,13 @@ import {
   exitFullscreen,
 } from './MobileLandscape.js';
 
-const GREETING_STORAGE_KEY = 'galaxy_tree_greeting';
-const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing';
-const DEFAULT_GREETING = 'Merry Christmas';
+const GREETING_STORAGE_KEY = 'galaxy_tree_greeting_ideal_car';
+const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_ideal_car';
+const DEFAULT_GREETING = '尊贵的理想车主';
 
 const DEFAULT_BLESSING = {
-  to: 'TO: 亲爱的你',
-  lines: [
-    '圣诞快乐！',
-    '但愿这个冬天，爱与好运同在，',
-    '在无法预料的未来里，',
-    '我们平安就好。',
-    '祝眉目舒展，顺问冬安。',
-  ],
+  to: '私董会车友会',
+  lines: ['祝您节日快乐'],
 };
 
 export class Controls {
@@ -42,6 +36,7 @@ export class Controls {
     this.btnPhotoFireworks = document.getElementById('btn-photo-fireworks');
     this.modeLabel = document.getElementById('mode-label');
     this.themeGroup = document.getElementById('theme-group');
+    this.btnThemeNext = document.getElementById('btn-theme-next');
     this.selectQuality = document.getElementById('select-quality');
     this.btnCam = document.getElementById('btn-cam');
     this.btnPhotos = document.getElementById('btn-photos');
@@ -418,6 +413,15 @@ export class Controls {
       this.themeGroup.appendChild(btn);
       this.themeButtons.set(id, btn);
     }
+  }
+
+  _cycleTheme() {
+    const current = THEME_ORDER.indexOf(this.experience.themeId);
+    const next = THEME_ORDER[(current + 1 + THEME_ORDER.length) % THEME_ORDER.length];
+    this.experience.setTheme(next);
+    this.applyThemeUI(next);
+    this.sound?.playSfx('theme');
+    this._showToast(`星河奇遇 · ${THEMES[next].name}`);
   }
 
   _initHintText() {
@@ -831,6 +835,8 @@ export class Controls {
   }
 
   _bindEvents() {
+    this.btnThemeNext?.addEventListener('click', () => this._cycleTheme());
+
     this.btnRotate.addEventListener('click', () => {
       this.experience.setAutoRotate(!this.experience.autoRotate);
       this.syncRotateUI();

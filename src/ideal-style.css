@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;font-family:'Noto Serif SC',serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03050d;color:#fff}
+body{touch-action:pan-x pan-y}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 28%,rgba(1,3,12,.18) 72%,rgba(1,2,8,.78) 130%);z-index:1}
+.header{position:fixed;z-index:3;top:4.5%;left:0;width:100%;text-align:center;pointer-events:none;padding:0 20px}
+.title{font-family:'Ma Shan Zheng','Noto Serif SC',serif;font-size:clamp(34px,4vw,66px);letter-spacing:.18em;font-weight:500;margin:0;color:#ffe9b5;text-shadow:0 0 9px #ffcf76,0 0 24px rgba(255,177,69,.85),0 0 55px rgba(255,143,44,.5);animation:goldPulse 3.6s ease-in-out infinite}
+.subtitle{margin:10px 0 0;font-size:clamp(17px,1.7vw,29px);letter-spacing:.28em;font-weight:400;background:linear-gradient(100deg,#fff5d6,#dba84f,#fff8df,#c88936,#fff2ce);background-size:220% auto;color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 9px rgba(255,192,88,.7));animation:shine 5s linear infinite}
+.eyebrow{margin:0 0 10px;font:10px/1.5 Arial,sans-serif;letter-spacing:.55em;color:rgba(180,218,255,.72);text-transform:uppercase}
+.toolbar{position:fixed;z-index:4;left:50%;bottom:5.5%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(232,195,130,.3);border-radius:999px;background:rgba(5,10,22,.55);backdrop-filter:blur(18px);box-shadow:0 8px 35px rgba(0,0,0,.35)}
+button{border:1px solid rgba(255,220,158,.22);border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.055);color:#f9e8c7;font:13px 'Noto Serif SC',serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap;transition:.25s}
+button:hover,button:focus-visible{background:rgba(255,204,120,.16);border-color:#e9c27d;box-shadow:0 0 20px rgba(255,190,90,.18);outline:none}
+button:active{transform:scale(.96)}
+button.primary{background:linear-gradient(120deg,rgba(181,119,45,.35),rgba(255,220,153,.13));border-color:rgba(255,216,150,.52)}
+.footer{position:fixed;z-index:3;bottom:1.6%;left:0;width:100%;text-align:center;color:rgba(197,215,241,.42);font:10px Arial,sans-serif;letter-spacing:.22em;pointer-events:none}
+.corner{position:fixed;z-index:3;top:22px;right:24px;color:rgba(230,204,157,.6);font-size:10px;letter-spacing:.22em}
+@keyframes goldPulse{0%,100%{text-shadow:0 0 8px #ffcf76,0 0 22px rgba(255,177,69,.7),0 0 48px rgba(255,143,44,.35);transform:translateY(0)}50%{text-shadow:0 0 14px #fff1c8,0 0 34px rgba(255,190,88,.95),0 0 70px rgba(255,143,44,.58);transform:translateY(-2px)}}
+@keyframes shine{to{background-position:220% center}}
+@media(max-width:760px){.header{top:5%}.title{font-size:clamp(28px,7vw,44px);letter-spacing:.12em}.subtitle{font-size:clamp(15px,3.8vw,22px);letter-spacing:.12em}.toolbar{bottom:4%;gap:6px;padding:8px}.toolbar button{font-size:11px;padding:9px 12px}.corner{display:none}}
+@media(max-height:520px){.header{top:3%}.title{font-size:clamp(27px,4vh,42px)}.subtitle{margin-top:4px;font-size:clamp(14px,2vh,21px)}.toolbar{bottom:3%;padding:6px 8px}.toolbar button{padding:8px 12px}}
