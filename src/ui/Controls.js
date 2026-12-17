@@ -442,7 +442,7 @@ export class Controls {
           : '单指旋转 · 双指缩放 · 点击撒星光 · Space 暂停 · X 星云';
       } else {
         this.hintEl.textContent =
-          '拖拽旋转 · 滚轮缩放 · 点击撒星光 · Space 暂停 · X 星云';
+          '拖拽旋转 · 滚轮缩放 · 点击撒星光';
       }
     };
     this._updateHintText();
@@ -1018,49 +1018,8 @@ export class Controls {
         }
         return;
       }
-      const tag = document.activeElement?.tagName;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      // 本页面采用触控/鼠标交互，不启用键盘快捷操作。
 
-      const k = e.key.toLowerCase();
-      if (e.code === 'Space') {
-        if (tag === 'BUTTON' && document.activeElement.matches(':focus-visible')) return;
-        e.preventDefault();
-        this.experience.setAutoRotate(!this.experience.autoRotate);
-        this.syncRotateUI();
-      } else if (k === 'x' || k === '2') {
-        const nextMode = this.experience.mode === 'TREE' ? 'SCATTER' : 'TREE';
-        this.experience.setMode(nextMode);
-        this.syncModeUI();
-        this.sound?.playSfx(nextMode === 'SCATTER' ? 'explode' : 'gather');
-      } else if (k === 't' || k === '1') {
-        const prevMode = this.experience.mode;
-        this.experience.setMode('TREE');
-        this.syncModeUI();
-        if (prevMode !== 'TREE') this.sound?.playSfx('gather');
-      } else if (k === 'r') {
-        const prevMode = this.experience.mode;
-        this.experience.resetView();
-        this.syncModeUI();
-        if (prevMode !== 'TREE') this.sound?.playSfx('gather');
-      } else if (k === 'i') {
-        this.experience.replayIntro();
-        this.syncModeUI();
-      } else if (k === 'g') {
-        if (this.experience.photoWall.hasVisiblePhotos()) {
-          this.experience.grabNearestPhoto(0, 0);
-          this.syncModeUI();
-        } else {
-          this.openPhotoModal();
-        }
-      } else if (k === 'f') {
-        this._toggleFullscreen();
-      } else if (k === 'h') {
-        this.setToolbarHidden(!this.toolbarHidden);
-      } else if (k === 'm') {
-        this.sound?.toggle();
-      } else if (k === 'n') {
-        this._switchTrack();
-      }
     });
   }
 }
