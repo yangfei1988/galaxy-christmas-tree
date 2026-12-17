@@ -1454,78 +1454,23 @@ body.gesture-active .sound-toggle {
   animation: ideal-gold-breathe 3.8s ease-in-out infinite;
 }
 .greeting:hover { border-color: transparent; background: transparent; }
-.owner-subtitle {
-  position: fixed;
-  z-index: 3;
-  top: clamp(82px, 13.5vh, 148px);
-  left: 50%;
-  width: min(90vw, 1100px);
-  transform: translateX(-50%);
-  text-align: center;
-  pointer-events: none;
-  font-family: "Long Cang", "STKaiti", "Kaiti SC", "KaiTi", serif;
-  font-size: clamp(20px, 2vw, 34px);
-  line-height: 1.5;
-  letter-spacing: .22em;
-  color: #fff2d2;
-  background: linear-gradient(100deg, #fff6d9 0%, #e7b95f 22%, #fff7db 48%, #c98a37 72%, #fff0c5 100%);
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 8px rgba(255, 196, 94, .55));
-  animation: ideal-gold-sweep 5s linear infinite, ideal-subtitle-float 4.5s ease-in-out infinite;
-  transition: opacity .8s ease, filter .8s ease;
 }
-@keyframes ideal-gold-sweep { to { background-position: 220% center; } }
-@keyframes ideal-gold-breathe {
-  0%,100% { text-shadow: 0 0 8px rgba(255,223,153,.78), 0 0 22px rgba(255,180,78,.55), 0 0 42px rgba(255,155,50,.32); }
-  50% { text-shadow: 0 0 12px rgba(255,244,205,1), 0 0 32px rgba(255,194,91,.9), 0 0 66px rgba(255,155,50,.55); }
+50% { text-shadow: 0 0 12px rgba(255,244,205,1), 0 0 32px rgba(255,194,91,.9), 0 0 66px rgba(255,155,50,.55); }
 }
-@keyframes ideal-subtitle-float { 0%,100% { opacity:.82; translate: 0 0; } 50% { opacity:1; translate: 0 -4px; } }
+50% { opacity:1; translate: 0 -4px; } }
 .theme-next { white-space: nowrap; border-color: rgba(255, 218, 150, .48) !important; color: #ffe7b4 !important; }
 .theme-next:active { transform: scale(.96); }
 .cam-btn { display: none !important; }
-body.intro-pending .owner-subtitle {
-  opacity: 0;
-  filter: blur(8px);
-  transform: translate(-50%, 12px);
-}
-@media (max-width: 820px) {
+body.intro-pending @media (max-width: 820px) {
   .greeting { left: 50%; top: 5vh; max-width: 92vw; font-size: clamp(30px, 6vw, 46px); }
-  .owner-subtitle { top: 13vh; font-size: clamp(19px, 4vw, 27px); letter-spacing: .12em; }
-}
+  }
 @media (max-height: 560px) {
   .greeting { top: 3vh; font-size: clamp(28px, 3vw, 46px); }
-  .owner-subtitle { top: 12vh; font-size: clamp(18px, 1.7vw, 27px); }
-}
+  }
 @media (prefers-reduced-motion: reduce) {
-  .greeting, .owner-subtitle { animation: none; }
-}
+  .greeting, }
 
 /* 理想车主定制层：保留原版粒子树与交互渲染，只叠加车主祝福与署名。 */
-.owner-subtitle {
-  position: fixed;
-  z-index: 3;
-  left: calc(7.2 * var(--view-w));
-  top: calc(28.5 * var(--view-h));
-  margin: 0;
-  color: rgba(255, 231, 220, .92);
-  font: 500 clamp(14px, calc(1.45 * var(--view-w)), 21px)/1.5 "Noto Serif SC", "Songti SC", serif;
-  letter-spacing: .18em;
-  text-shadow: 0 1px 4px rgba(0,0,0,.9), 0 0 16px rgba(226,166,190,.26);
-  pointer-events: none;
-}
-.source-credit {
-  position: fixed;
-  left: 16px;
-  bottom: max(14px, var(--view-safe-bottom));
-  z-index: 3;
-  color: rgba(231,218,205,.42);
-  font: 10px/1.2 system-ui, sans-serif;
-  letter-spacing: .04em;
-  pointer-events: none;
-}
 .brand-mark {
   color: rgba(247, 211, 225, .78);
   font: 600 11px/1.2 Arial, sans-serif;
@@ -1533,15 +1478,6 @@ body.intro-pending .owner-subtitle {
   text-shadow: 0 1px 6px rgba(0,0,0,.8), 0 0 12px rgba(230,174,204,.28);
 }
 @media (max-width: 820px) {
-  .owner-subtitle {
-    left: 0;
-    right: 0;
-    top: calc(var(--view-safe-top) + 74px);
-    text-align: center;
-    font-size: 13px;
-    letter-spacing: .12em;
-  }
-  .source-credit { display: none; }
   .brand-mark { display: block !important; right: 12px; bottom: calc(var(--view-safe-bottom) + 10px); }
 }
 
@@ -1569,9 +1505,6 @@ body.intro-pending .owner-subtitle {
   white-space: nowrap;
 }
 .owner-subtitle,
-.source-credit {
-  display: none !important;
-}
 @media (max-width: 820px) {
   .brand-mark {
     display: flex !important;
