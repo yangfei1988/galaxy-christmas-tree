@@ -325,26 +325,113 @@ export class Experience {
     }
     const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.46),gold);seat.position.set(-.18,.72,0);sleigh.add(seat);
 
-    const santa=new THREE.Group();santa.position.set(-.18,.93,0);santa.userData.interactionType='santa';sleigh.add(santa);this.santaCharacter=santa;
-    const coat=new THREE.Mesh(sphere,red);coat.scale.set(.34,.43,.29);santa.add(coat);
-    const belt=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,7,20),gold);belt.position.y=-.12;belt.scale.set(1,.62,1);santa.add(belt);
-    const face=new THREE.Mesh(sphere,skin);face.scale.set(.22,.24,.20);face.position.set(.08,.42,0);santa.add(face);
-    const beard=new THREE.Mesh(sphere,cream);beard.scale.set(.24,.26,.22);beard.position.set(.12,.27,0);santa.add(beard);
-    for(let i=0;i<3;i++){const curl=new THREE.Mesh(sphere,cream);curl.scale.set(.085,.12,.09);curl.position.set(.22+i*.015,.20-i*.085,(i-1)*.105);santa.add(curl);}
-    const eyeMat=new THREE.MeshStandardMaterial({color:0x30201c,roughness:.35});
-    for(const z of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),eyeMat);eye.position.set(.225,.47,z);santa.add(eye);}
+    // Santa is deliberately turned toward the viewer: his face is built on
+    // the +Z side, which faces the dedicated foreground camera.
+    const santa=new THREE.Group();
+    santa.position.set(-.18,.93,0);
+    santa.scale.setScalar(1.22);
+    santa.userData.interactionType='santa';
+    sleigh.add(santa);
+    this.santaCharacter=santa;
+
+    const coat=new THREE.Mesh(sphere,red);
+    coat.scale.set(.34,.43,.29);
+    santa.add(coat);
+    const coatFront=new THREE.Mesh(new THREE.SphereGeometry(.20,16,12),red);
+    coatFront.scale.set(1,.92,.28);
+    coatFront.position.set(0,-.02,.255);
+    santa.add(coatFront);
+    const belt=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,8,24),gold);
+    belt.position.y=-.12; belt.scale.set(1,.62,1); santa.add(belt);
+    const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.035),gold);
+    buckle.position.set(0,-.12,.31); santa.add(buckle);
+    const buckleInset=new THREE.Mesh(new THREE.BoxGeometry(.065,.06,.012),red);
+    buckleInset.position.set(0,-.12,.333); santa.add(buckleInset);
+
+    // Large, readable front-facing face with layered beard and expressive eyes.
+    const face=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),skin);
+    face.scale.set(.225,.245,.16);
+    face.position.set(0,.43,.22);
+    santa.add(face);
+    const earMat=skin;
+    for(const x of [-.225,.225]){
+      const ear=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),earMat);
+      ear.scale.set(.62,1,.55); ear.position.set(x,.42,.19); santa.add(ear);
+    }
+    const beard=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),cream);
+    beard.scale.set(.255,.25,.16);
+    beard.position.set(0,.255,.235);
+    santa.add(beard);
+    for(let i=0;i<5;i++){
+      const curl=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),cream);
+      curl.scale.set(.075,.105,.075);
+      curl.position.set((i-2)*.082,.20-Math.abs(i-2)*.018,.34);
+      santa.add(curl);
+    }
+    const eyeWhite=new THREE.MeshStandardMaterial({color:0xfff7e9,roughness:.42});
+    const eyeMat=new THREE.MeshStandardMaterial({color:0x34221b,roughness:.28});
+    const pupilMat=new THREE.MeshBasicMaterial({color:0x171217});
+    const glintMat=new THREE.MeshBasicMaterial({color:0xffffff});
+    for(const x of [-.087,.087]){
+      const white=new THREE.Mesh(new THREE.SphereGeometry(.043,14,10),eyeWhite);
+      white.position.set(x,.475,.355); santa.add(white);
+      const iris=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),eyeMat);
+      iris.position.set(x+.006,.475,.389); santa.add(iris);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),pupilMat);
+      pupil.position.set(x+.008,.475,.409); santa.add(pupil);
+      const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),glintMat);
+      glint.position.set(x-.002,.488,.421); santa.add(glint);
+      const brow=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),cream);
+      brow.scale.set(1,.28,.42); brow.position.set(x,.535,.35); santa.add(brow);
+    }
     const cheekMat=new THREE.MeshStandardMaterial({color:0xe98d7b,roughness:.8});
-    for(const z of [-.14,.14]){const cheek=new THREE.Mesh(sphere,cheekMat);cheek.scale.set(.045,.035,.018);cheek.position.set(.22,.36,z);santa.add(cheek);}
-    const moustache=new THREE.Mesh(sphere,cream);moustache.scale.set(.13,.07,.13);moustache.position.set(.22,.39,0);santa.add(moustache);
-    const hat=new THREE.Mesh(new THREE.ConeGeometry(.18,.43,12),red);hat.position.set(.04,.75,0);hat.rotation.z=-.28;santa.add(hat);
-    const brim=new THREE.Mesh(new THREE.TorusGeometry(.17,.055,8,16),cream);brim.position.set(.04,.58,0);santa.add(brim);
-    const pom=new THREE.Mesh(sphere,cream);pom.scale.setScalar(.075);pom.position.set(-.02,.98,0);santa.add(pom);
-    const hatFold=new THREE.Mesh(sphere,red);hatFold.scale.set(.11,.08,.12);hatFold.position.set(-.13,.72,0);santa.add(hatFold);
-    for(let i=0;i<3;i++){const button=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),gold);button.position.set(-.02,.12-i*.13,.285);santa.add(button);}
+    for(const x of [-.15,.15]){
+      const cheek=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),cheekMat);
+      cheek.scale.set(1,.58,.24); cheek.position.set(x,.355,.355); santa.add(cheek);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),skin);
+    nose.scale.set(1,.82,.8); nose.position.set(0,.405,.405); santa.add(nose);
+    const moustacheMat=cream;
+    for(const side of [-1,1]){
+      const moustache=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),moustacheMat);
+      moustache.scale.set(.13,.065,.075);
+      moustache.position.set(side*.075,.335,.385);
+      moustache.rotation.z=side*-.18;
+      santa.add(moustache);
+    }
+    const smileCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.065,.285,.386),
+      new THREE.Vector3(0,.265,.402),
+      new THREE.Vector3(.065,.285,.386)
+    ]);
+    santa.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.009,6,false),
+      new THREE.MeshBasicMaterial({color:0x8d4b42})));
+
+    const hat=new THREE.Mesh(new THREE.ConeGeometry(.19,.42,16),red);
+    hat.position.set(0,.72,.16); hat.rotation.z=-.12; santa.add(hat);
+    const brim=new THREE.Mesh(new THREE.TorusGeometry(.18,.052,10,22),cream);
+    brim.position.set(0,.575,.18); santa.add(brim);
+    const pom=new THREE.Mesh(new THREE.SphereGeometry(.075,14,12),cream);
+    pom.position.set(-.055,.94,.16); santa.add(pom);
+    const hatFold=new THREE.Mesh(new THREE.SphereGeometry(.10,12,10),red);
+    hatFold.scale.set(1,.65,.8); hatFold.position.set(-.13,.72,.17); santa.add(hatFold);
+
+    for(let i=0;i<3;i++){
+      const button=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),gold);
+      button.position.set(0,.12-i*.13,.292); santa.add(button);
+    }
     const cuffMat=new THREE.MeshStandardMaterial({color:0xf5e9da,roughness:.9});
-    const armPivot=new THREE.Group();armPivot.position.set(.08,.12,.22);santa.add(armPivot);limb(armPivot,new THREE.Vector3(0,0,0),new THREE.Vector3(.28,.26,.02),.09,red);
-    const cuff=new THREE.Mesh(new THREE.TorusGeometry(.085,.035,8,14),cuffMat);cuff.position.set(.23,.21,.02);cuff.rotation.z=.65;armPivot.add(cuff);
-    const glove=new THREE.Mesh(sphere,cream);glove.scale.set(.09,.08,.08);glove.position.set(.28,.26,.02);armPivot.add(glove);this.santaArm=armPivot;
+    const armPivot=new THREE.Group();
+    armPivot.position.set(.28,.12,.12); santa.add(armPivot);
+    limb(armPivot,new THREE.Vector3(0,0,0),new THREE.Vector3(.12,.30,.04),.09,red);
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(.085,.035,8,14),cuffMat);
+    cuff.position.set(.12,.27,.04); cuff.rotation.z=.35; armPivot.add(cuff);
+    const glove=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),cream);
+    glove.scale.set(1,.9,.85); glove.position.set(.13,.34,.05); armPivot.add(glove);
+    // Thumb makes the waving hand read clearly from the front.
+    const thumb=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),cream);
+    thumb.position.set(.19,.36,.09); armPivot.add(thumb);
+    this.santaArm=armPivot;
 
     // A soft trail of tiny champagne sparkles follows the sleigh.
     const trail=[];
@@ -355,7 +442,7 @@ export class Experience {
     }
     flight.scale.setScalar(1.18);
     flight.position.set(-18, 2.0, -14);
-    flight.userData={reindeer,trail,gifts:[],nextGiftAt:5+Math.random()*4};
+    flight.userData={reindeer,trail,gifts:[],nextGiftAt:3+Math.random()*2};
     this.santaScene.add(flight);
     this.santaFlight=flight;
   }
@@ -368,7 +455,7 @@ export class Experience {
     // of tree rotation, zoom, scene depth or post-processing.
     const halfWidth = 14 * Math.tan(47 * Math.PI / 360) * this.santaCamera.aspect;
     const travel = Math.max(0.55, halfWidth - 4.1);
-    const cycle = (t * 1.55) % (travel * 2 + 8.2);
+    const cycle = (t * 2.02) % (travel * 2 + 8.2);
     const screenX = -travel - 4.1 + cycle;
     this.santaFlight.position.set(
       screenX,
@@ -379,9 +466,9 @@ export class Experience {
 
     for (const deer of this.santaFlight.userData.reindeer) {
       deer.legs.forEach((leg, i) => {
-        leg.rotation.z = Math.sin(t * 11 + deer.phase + i * Math.PI) * 0.52;
+        leg.rotation.z = Math.sin(t * 14.5 + deer.phase + i * Math.PI) * 0.62;
       });
-      deer.group.position.y = 0.12 + Math.sin(t * 5.5 + deer.phase) * 0.045 + (deer.group.userData.hopUntil > t ? Math.abs(Math.sin((1.1 - (deer.group.userData.hopUntil - t)) * 10)) * 0.34 : 0);
+      deer.group.position.y = 0.12 + Math.sin(t * 7.2 + deer.phase) * 0.055 + (deer.group.userData.hopUntil > t ? Math.abs(Math.sin((1.1 - (deer.group.userData.hopUntil - t)) * 10)) * 0.34 : 0);
     }
     this.santaFlight.userData.trail.forEach((p, i) => {
       p.position.x = -1.15 - (i % 12) * 0.16;
@@ -390,7 +477,7 @@ export class Experience {
     });
     if(this.santaArm) {
       const waving=this.santaWaveUntil>t;
-      this.santaArm.rotation.z=waving?Math.sin(t*18)*.72:0;
+      this.santaArm.rotation.z=waving?Math.sin(t*22)*.92:0;
     }
     this._updateSantaGifts(dt);
   }
@@ -425,7 +512,7 @@ export class Experience {
     const data=this.santaFlight.userData;
     if (this.elapsed >= data.nextGiftAt) {
       this._spawnSantaGift();
-      data.nextGiftAt=this.elapsed+8+Math.random()*5;
+      data.nextGiftAt=this.elapsed+4.5+Math.random()*3.5;
     }
     for (let i=data.gifts.length-1;i>=0;i--) {
       const gift=data.gifts[i], u=gift.userData;
