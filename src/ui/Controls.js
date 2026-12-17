@@ -12,7 +12,7 @@ import {
 
 const GREETING_STORAGE_KEY = 'galaxy_tree_greeting_ideal_car';
 const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_ideal_car';
-const DEFAULT_GREETING = '尊贵的理想车主';
+const DEFAULT_GREETING = '星河圣诞奇境';
 
 const DEFAULT_BLESSING = {
   to: '',
@@ -103,6 +103,7 @@ export class Controls {
     this.themeButtons = new Map();
     this.editingGreeting = false;
     this.savedGreeting = (sharedTree ? sharedTree.greeting : localStorage.getItem(GREETING_STORAGE_KEY)) || DEFAULT_GREETING;
+    if (!sharedTree && this.savedGreeting === '尊贵的理想车主') this.savedGreeting = DEFAULT_GREETING;
 
     this._initGreeting();
     this._initThemeDots();
