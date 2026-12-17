@@ -93,6 +93,7 @@ export class IdealChristmasScene {
     this.makeSky();
     this.makeSnow();
     this.makeSantaSleigh();
+    this.makeDreamEffects();
     this.composer=new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene,this.camera));
     this.bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.48,.42);
@@ -246,6 +247,63 @@ export class IdealChristmasScene {
     this.scene.add(group);this.sleigh=group;
   }
 
+
+  makeDreamEffects() {
+    // Soft aurora curtains: rose, lilac and champagne, deliberately translucent.
+    const auroraGeo=new THREE.PlaneGeometry(34,13,1,1);
+    const auroraMat=new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      uniforms:{uTime:{value:0}},
+      vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader:`uniform float uTime; varying vec2 vUv;
+        void main(){
+          float wave=sin(vUv.x*9.0+uTime*.22)*.10+sin(vUv.x*17.0-uTime*.16)*.045;
+          float band=smoothstep(.05,.55,vUv.y+wave)*(1.0-smoothstep(.62,.98,vUv.y+wave));
+          vec3 rose=vec3(.62,.28,.48), lilac=vec3(.34,.30,.62), champagne=vec3(.82,.62,.48);
+          vec3 col=mix(rose,lilac,smoothstep(.15,.85,vUv.x));
+          col=mix(col,champagne,smoothstep(.65,1.0,vUv.x)*.38);
+          float alpha=band*(.12+.055*sin(vUv.x*22.0+uTime*.3));
+          gl_FragColor=vec4(col,alpha);
+        }`
+    });
+    const aurora=new THREE.Mesh(auroraGeo,auroraMat);
+    aurora.position.set(0,9.2,-10);this.scene.add(aurora);this.auroraMaterial=auroraMat;
+    // Floating rose-gold heart charms around the tree.
+    const heartShape=new THREE.Shape();
+    heartShape.moveTo(0,-.22);
+    heartShape.bezierCurveTo(-.48,.08,-.34,.48,0,.28);
+    heartShape.bezierCurveTo(.34,.48,.48,.08,0,-.22);
+    const heartGeo=new THREE.ExtrudeGeometry(heartShape,{depth:.035,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.018,bevelThickness:.018});
+    heartGeo.center();
+    this.hearts=[];
+    const heartMats=[
+      new THREE.MeshStandardMaterial({color:0xe8a4b8,emissive:0x7b304d,emissiveIntensity:.32,metalness:.38,roughness:.3,transparent:true,opacity:.78}),
+      new THREE.MeshStandardMaterial({color:0xd9b77e,emissive:0x805b35,emissiveIntensity:.22,metalness:.58,roughness:.28,transparent:true,opacity:.82}),
+      new THREE.MeshStandardMaterial({color:0xb9a9df,emissive:0x51416e,emissiveIntensity:.25,metalness:.35,roughness:.3,transparent:true,opacity:.75})
+    ];
+    for(let i=0;i<22;i++){
+      const heart=new THREE.Mesh(heartGeo,heartMats[i%heartMats.length]);
+      const angle=i/22*Math.PI*2, radius=3.2+Math.random()*2.1;
+      heart.position.set(Math.cos(angle)*radius,1.2+Math.random()*7.2,Math.sin(angle)*radius*.62);
+      heart.scale.setScalar(.22+Math.random()*.25);
+      heart.rotation.set(Math.random()*.5,angle,Math.random()*.3);
+      this.scene.add(heart);
+      this.hearts.push({mesh:heart,baseY:heart.position.y,phase:Math.random()*Math.PI*2,angle:angle,radius:radius});
+    }
+    // Fine fairy-light dust, more visible than the old tiny tree glare.
+    const n=420,positions=new Float32Array(n*3),sizes=new Float32Array(n),phases=new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,r=2.5+Math.random()*5.5;
+      positions.set([Math.cos(a)*r,Math.random()*10,Math.sin(a)*r*.7],i*3);
+      sizes[i]=.7+Math.random()*1.8;phases[i]=Math.random()*Math.PI*2;
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    g.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+    this.fairyDust=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd9e8,size:.075,transparent:true,opacity:.68,depthWrite:false}));
+    this.scene.add(this.fairyDust);this.fairyPhases=phases;
+  }
+
   burst(x=0,y=6.2,z=0) {
     const count=680, p=new Float32Array(count*3), v=new Float32Array(count*3), colors=new Float32Array(count*3), c=new THREE.Color([0xffd477,0x77d8ff,0xff8fd1,0xc5a4ff][Math.floor(Math.random()*4)]);
     for(let i=0;i<count;i++){
@@ -270,6 +328,9 @@ export class IdealChristmasScene {
     this.particleMaterial.uniforms.uTime.value=this.elapsed;
     this.particleMaterial.uniforms.uIntro.value=this.intro;
     this.tree.rotation.y+=dt*.035;
+    if(this.auroraMaterial)this.auroraMaterial.uniforms.uTime.value=this.elapsed;
+    if(this.hearts)this.hearts.forEach((h,i)=>{h.mesh.position.y=h.baseY+Math.sin(this.elapsed*.75+h.phase)*.22;h.mesh.position.x=Math.cos(h.angle+this.elapsed*.045)*h.radius;h.mesh.rotation.z=Math.sin(this.elapsed*.55+h.phase)*.13;});
+    if(this.fairyDust)this.fairyDust.rotation.y=this.elapsed*.018;
     if(this.sleigh){this.sleigh.position.x=((this.elapsed*.82+17)%34)-17;this.sleigh.position.y=9.0+Math.sin(this.elapsed*1.25)*.22;this.sleigh.rotation.z=Math.sin(this.elapsed*.8)*.025;}
     this.topStar.rotation.y= Math.sin(this.elapsed*.55)*.22;
     this.topStar.rotation.z=Math.sin(this.elapsed*.7)*.08;
