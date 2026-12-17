@@ -209,6 +209,16 @@ export class Experience {
   _initScene() {
     this.scene = new THREE.Scene();
     this.photoScene = new THREE.Scene();
+    // Santa and the sleigh use a dedicated foreground scene so the tree,
+    // camera orbit, bloom composite and photo layer cannot hide the flight.
+    this.santaScene = new THREE.Scene();
+    this.santaCamera = new THREE.PerspectiveCamera(47, 1, 0.1, 100);
+    this.santaCamera.position.set(0, 0, 0);
+    this.santaCamera.lookAt(0, 0, -1);
+    this.santaScene.add(new THREE.AmbientLight(0xffffff, 2.0));
+    const santaKeyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    santaKeyLight.position.set(-3, 7, 8);
+    this.santaScene.add(santaKeyLight);
     this.camera = new THREE.PerspectiveCamera(47, 1, 0.1, 180);
 
     this.treeParticles = new TreeParticles(this.targetTheme);
@@ -326,35 +336,39 @@ export class Experience {
       p.position.set(-1.2-Math.random()*2,.4+Math.random()*.8,(Math.random()-.5)*.8);flight.add(p);trail.push(p);
     }
     flight.scale.setScalar(1.18);
-    flight.position.set(-18,11.2,-1.8);
+    flight.position.set(-18, 2.0, -14);
     flight.userData={reindeer,trail};
-    this.scene.add(flight);
+    this.santaScene.add(flight);
     this.santaFlight=flight;
   }
 
   _updateSantaSleigh(dt) {
-    if(!this.santaFlight)return;
-    const t=this.elapsed;
+    if (!this.santaFlight) return;
+    const t = this.elapsed;
 
-    // Place the sleigh in camera space, in front of the tree. This keeps it
-    // inside the visible frame on both wide screens and mobile displays.
-    this.camera.updateMatrixWorld();
-    const viewHalfWidth=14*Math.tan(47*Math.PI/360)*this.camera.aspect;
-    const travel=Math.max(1.0,viewHalfWidth-4.9);
-    const screenX=-travel+((t*1.7)%(travel*2));
-    const cameraPoint=new THREE.Vector3(screenX,2.0+Math.sin(t*.9)*.18,-14);
-    this.santaFlight.position.copy(cameraPoint.applyMatrix4(this.camera.matrixWorld));
-    this.santaFlight.quaternion.copy(this.camera.quaternion);
-    this.santaFlight.rotateZ(Math.sin(t*.72)*.025);
+    // Screen-space flight in its own camera: it remains visible regardless
+    // of tree rotation, zoom, scene depth or post-processing.
+    const halfWidth = 14 * Math.tan(47 * Math.PI / 360) * this.santaCamera.aspect;
+    const travel = Math.max(0.55, halfWidth - 4.1);
+    const cycle = (t * 1.25) % (travel * 2 + 8.2);
+    const screenX = -travel - 4.1 + cycle;
+    this.santaFlight.position.set(
+      screenX,
+      2.05 + Math.sin(t * 0.85) * 0.22,
+      -14
+    );
+    this.santaFlight.rotation.set(0, 0, Math.sin(t * 0.65) * 0.035);
 
-    for(const deer of this.santaFlight.userData.reindeer){
-      deer.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*8+deer.phase+i*Math.PI)*.42;});
-      deer.group.position.y=.12+Math.sin(t*4+deer.phase)*.035;
+    for (const deer of this.santaFlight.userData.reindeer) {
+      deer.legs.forEach((leg, i) => {
+        leg.rotation.z = Math.sin(t * 8 + deer.phase + i * Math.PI) * 0.42;
+      });
+      deer.group.position.y = 0.12 + Math.sin(t * 4 + deer.phase) * 0.035;
     }
-    this.santaFlight.userData.trail.forEach((p,i)=>{
-      p.position.x=-1.15-(i%12)*.16;
-      p.position.y=.38+Math.sin(t*2.4+i*1.7)*.22;
-      p.material.opacity=.28+.45*(.5+.5*Math.sin(t*3+i));
+    this.santaFlight.userData.trail.forEach((p, i) => {
+      p.position.x = -1.15 - (i % 12) * 0.16;
+      p.position.y = 0.38 + Math.sin(t * 2.4 + i * 1.7) * 0.22;
+      p.material.opacity = 0.28 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3 + i));
     });
   }
 
@@ -970,6 +984,8 @@ export class Experience {
 
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.santaCamera.aspect = w / h;
+    this.santaCamera.updateProjectionMatrix();
     this.compositeMat.uniforms.u_aspect.value = w / h;
   }
 
@@ -1021,6 +1037,10 @@ export class Experience {
     if (drawPhotoFireworks && this.photoFireworks.scene.visible) {
       this.renderer.render(this.photoFireworks.scene, this.photoFireworks.camera);
     }
+
+    // Draw Santa last as a dedicated foreground layer.
+    this.renderer.clearDepth();
+    this.renderer.render(this.santaScene, this.santaCamera);
   }
 
   _bindEvents() {
