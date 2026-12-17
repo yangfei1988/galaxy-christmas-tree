@@ -351,7 +351,7 @@ export class Experience {
     // Large, readable front-facing face with layered beard and expressive eyes.
     const headPivot=new THREE.Group();
     headPivot.position.set(0,.02,.015);
-    headPivot.add(headPivot);
+    santa.add(headPivot);
     this.santaHead=headPivot;
     const face=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),skin);
     face.scale.set(.225,.245,.16);
