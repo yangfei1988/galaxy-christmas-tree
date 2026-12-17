@@ -27,7 +27,7 @@ export class SoundEngine {
     this.onChange = options.onChange || (() => {});
     this.enabled = true;
     this.readyToPlay = !options.deferStart;
-    this.currentTrackIdx = 0;
+    this.currentTrackIdx = 2; // 默认播放原项目内置 We Wish You Swing
     this.noteStep = 0;
     this.musicTimer = 0;
     this.suspendedByPage = false;
