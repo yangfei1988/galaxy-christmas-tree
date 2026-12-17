@@ -213,16 +213,16 @@ export class IdealChristmasScene {
     for(let d=0;d<2;d++){
       const deer=new THREE.Group();deer.position.set(-2.15+d*1.25,0,d===0?-.12:.12);
       const body=new THREE.Mesh(sphere,brown);body.scale.set(.68,.34,.3);body.position.y=.05;deer.add(body);
-      const neck=new THREE.Mesh(cylinder(.16,.24,.62,brown));neck.position.set(.42,.38,0);neck.rotation.z=-.42;deer.add(neck);
+      const neck=cylinder(.16,.24,.62,brown);neck.position.set(.42,.38,0);neck.rotation.z=-.42;deer.add(neck);
       const head=new THREE.Mesh(sphere,brown);head.scale.set(.28,.25,.24);head.position.set(.67,.72,0);deer.add(head);
       const muzzle=new THREE.Mesh(sphere,cream);muzzle.scale.set(.16,.11,.16);muzzle.position.set(.87,.65,0);deer.add(muzzle);
       if(d===0){const nose=new THREE.Mesh(sphere,noseMat);nose.scale.set(.075,.075,.075);nose.position.set(.99,.68,0);deer.add(nose);}
-      for(let leg=0;leg<4;leg++){const l=new THREE.Mesh(cylinder(.045,.065,.48,brown));l.position.set((leg<2?.38:-.38),-.30,leg%2?.17:-.17);l.rotation.z=(leg<2?-.12:.12);deer.add(l);}
+      for(let leg=0;leg<4;leg++){const l=cylinder(.045,.065,.48,brown);l.position.set((leg<2?.38:-.38),-.30,leg%2?.17:-.17);l.rotation.z=(leg<2?-.12:.12);deer.add(l);}
       for(let side of [-1,1]){
         const antler=new THREE.Group();antler.position.set(.58,.91,side*.12);
-        const stem=new THREE.Mesh(cylinder(.035,.05,.48,gold));stem.position.y=.22;stem.rotation.z=-.18;antler.add(stem);
-        const tine1=new THREE.Mesh(cylinder(.022,.032,.25,gold));tine1.position.set(-.09,.38,0);tine1.rotation.z=.65;antler.add(tine1);
-        const tine2=new THREE.Mesh(cylinder(.02,.03,.22,gold));tine2.position.set(.06,.48,0);tine2.rotation.z=-.45;antler.add(tine2);
+        const stem=cylinder(.035,.05,.48,gold);stem.position.y=.22;stem.rotation.z=-.18;antler.add(stem);
+        const tine1=cylinder(.022,.032,.25,gold);tine1.position.set(-.09,.38,0);tine1.rotation.z=.65;antler.add(tine1);
+        const tine2=cylinder(.02,.03,.22,gold);tine2.position.set(.06,.48,0);tine2.rotation.z=-.45;antler.add(tine2);
         deer.add(antler);
       }
       group.add(deer);
