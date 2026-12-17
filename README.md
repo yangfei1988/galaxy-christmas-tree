@@ -102,3 +102,10 @@ npm run build
 <p align="center">
   <img src="./docs/images/support-alipay.jpg" alt="支持作者支付宝二维码" width="260" />
 </p>
+
+## 来源与署名
+
+- 原项目： [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree)
+- 原作者：`Vvxxx1223`（原项目代码与视觉效果来源，保留原作者署名）
+- 理想车主定制与维护：`YANGFEI`
+- 本站保留原项目交互与音效实现，定制内容不代表原作者官方发布。
