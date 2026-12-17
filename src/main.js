@@ -1,6 +1,5 @@
 import './style.css';
 import { Experience } from './scene/Experience.js';
-import { THEME_ORDER } from './config/themes.js';
 import { HandController } from './interaction/HandController.js';
 import { Controls } from './ui/Controls.js';
 import { setupMobileLandscape } from './ui/MobileLandscape.js';
@@ -115,12 +114,6 @@ async function start() {
     },
     playFireworksWithoutPhotos: (complete) => controls.playFireworksWithoutPhotos(complete),
   });
-
-  // 每次打开随机点亮一套主题；分享链接则保持分享者指定的主题。
-  if (!sharedTree) {
-    const randomTheme = THEME_ORDER[Math.floor(Math.random() * THEME_ORDER.length)];
-    experience.setTheme(randomTheme);
-  }
 
   const handController = new HandController({
     video: document.getElementById('webcam-video'),
