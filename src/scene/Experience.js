@@ -335,9 +335,9 @@ export class Experience {
   _updateSantaSleigh(dt) {
     if(!this.santaFlight)return;
     const t=this.elapsed;
-    const span=38;
-    this.santaFlight.position.x=-19+((t*.82)%span);
-    this.santaFlight.position.y=11.0+Math.sin(t*.72)*.42;
+    const span=32;
+    this.santaFlight.position.x=-16+((t*2.15)%span);
+    this.santaFlight.position.y=8.0+Math.sin(t*.72)*.32;
     this.santaFlight.position.z=-1.8+Math.sin(t*.31)*.65;
     this.santaFlight.rotation.z=Math.sin(t*.72)*.025;
     for(const deer of this.santaFlight.userData.reindeer){
