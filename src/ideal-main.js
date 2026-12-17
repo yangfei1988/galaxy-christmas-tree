@@ -32,7 +32,7 @@ function startMusic(){
 function stopMusic(){musicOn=false;clearTimeout(musicTimer);$('music').textContent='♫ 开启圣诞音乐';}
 $('music').addEventListener('click',()=>musicOn?stopMusic():startMusic());
 // 自动尝试在访客第一次触摸/按键时开启，符合浏览器音频播放策略。
-const unlockMusic=()=>{if(!musicOn)startMusic();window.removeEventListener('pointerdown',unlockMusic);window.removeEventListener('keydown',unlockMusic);};
+const unlockMusic=(event)=>{if(event&&event.target&&event.target.closest&&event.target.closest('#music'))return;if(!musicOn)startMusic();window.removeEventListener('pointerdown',unlockMusic);window.removeEventListener('keydown',unlockMusic);};
 window.addEventListener('pointerdown',unlockMusic,{once:true});
 window.addEventListener('keydown',unlockMusic,{once:true});
 $('fireworks').addEventListener('click',()=>scene.startFireworks());
