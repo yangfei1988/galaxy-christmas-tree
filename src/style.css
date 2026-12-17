@@ -204,12 +204,13 @@ body.toolbar-hidden .toolbar {
 
 @media (min-width: 821px) {
   .greeting {
-    left: calc(3 * var(--view-w));
-    right: calc(55 * var(--view-w));
+    left: calc(4 * var(--view-w));
+    right: auto;
     top: calc(20 * var(--view-h));
     width: max-content;
-    max-width: calc(42 * var(--view-w));
-    margin-inline: auto;
+    max-width: calc(38 * var(--view-w));
+    margin: 0;
+    text-align: left;
     text-shadow: 0 1px 2px #000, 0 0 4px var(--accent), 0 0 12px var(--accent-soft);
   }
 
@@ -764,13 +765,13 @@ select:focus-visible,
   }
 
   .greeting {
-    left: 0;
-    right: 0;
+    left: calc(3 * var(--view-w));
+    right: auto;
     top: calc(var(--view-safe-top) + 22px);
-    max-width: calc(92 * var(--view-w));
-    margin: 0 auto;
-    text-align: center;
-    font-size: clamp(30px, calc(8.4 * var(--view-w)), 44px);
+    max-width: calc(72 * var(--view-w));
+    margin: 0;
+    text-align: left;
+    font-size: clamp(26px, calc(7.2 * var(--view-w)), 40px);
   }
 
   .hint {
