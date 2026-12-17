@@ -106,6 +106,7 @@ export class Controls {
     if (!sharedTree && this.savedGreeting === '尊贵的理想车主') this.savedGreeting = DEFAULT_GREETING;
 
     this._initGreeting();
+    this._initWelcomePopup();
     this._initThemeDots();
     this._initHintText();
     this._bindEvents();
@@ -393,6 +394,31 @@ export class Controls {
         });
       }, 3000);
     }, lastCharacterAt);
+  }
+
+  _initWelcomePopup() {
+    if (this.shared) return;
+    const key = 'ideal_private_club_christmas_welcome_seen_v1';
+    try {
+      if (localStorage.getItem(key) === '1') return;
+      localStorage.setItem(key, '1');
+    } catch {
+      // 若浏览器禁用本地存储，本次访问仍正常展示。
+    }
+    const popup = document.getElementById('welcome-popup');
+    if (!popup) return;
+    popup.classList.remove('hidden');
+    popup.setAttribute('aria-hidden', 'false');
+    const close = () => {
+      popup.classList.add('is-leaving');
+      window.setTimeout(() => {
+        popup.classList.add('hidden');
+        popup.setAttribute('aria-hidden', 'true');
+      }, 650);
+    };
+    const closeButton = popup.querySelector('[data-welcome-close]');
+    closeButton?.addEventListener('click', close, { once: true });
+    this._welcomePopupTimer = window.setTimeout(close, 10000);
   }
 
   _initGreeting() {
