@@ -15,8 +15,8 @@ const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing_ideal_car';
 const DEFAULT_GREETING = '尊贵的理想车主';
 
 const DEFAULT_BLESSING = {
-  to: '私董会车友会',
-  lines: ['祝您节日快乐'],
+  to: '',
+  lines: [],
 };
 
 export class Controls {
@@ -153,6 +153,10 @@ export class Controls {
         const lines = Array.isArray(parsed?.lines)
           ? parsed.lines.filter((s) => typeof s === 'string')
           : DEFAULT_BLESSING.lines;
+        if (/私董会车友会/.test(to) || lines.some(line => /祝您节日快乐/.test(line))) {
+          localStorage.removeItem(BLESSING_STORAGE_KEY);
+          return { to: '', lines: [] };
+        }
         if (to || lines.length) {
           return {
             to,
@@ -434,11 +438,11 @@ export class Controls {
       const compact = this.experience.mobile || this.viewportW <= 820;
       if (compact) {
         this.hintEl.textContent = this.shared
-          ? '单指旋转 · 双指缩放 · 点击撒星光/照片'
-          : '单指旋转 · 双指缩放 · 点击撒星光 · 点击文字改祝福';
+          ? '单指旋转 · 双指缩放 · 点击撒星光'
+          : '单指旋转 · 双指缩放 · 点击撒星光 · Space 暂停 · X 星云';
       } else {
         this.hintEl.textContent =
-          '拖拽旋转 · 滚轮缩放 · 点击撒星光/照片 · G 抓照片 · Space 暂停 · X 星云';
+          '拖拽旋转 · 滚轮缩放 · 点击撒星光 · Space 暂停 · X 星云';
       }
     };
     this._updateHintText();
