@@ -54,7 +54,7 @@
       <span class="cam-dot" aria-hidden="true"></span>
       <span>手势</span>
     </button>
-    <button id="btn-photos" class="tool-btn" title="管理交互照片挂件 (G)" aria-label="管理照片挂件">
+    <button id="btn-photos" class="tool-btn hidden" title="管理交互照片挂件 (G)" aria-label="管理照片挂件">
       <span>照片</span>
       <span id="photo-badge" class="photo-badge hidden">0</span>
     </button>
@@ -148,9 +148,9 @@
     </div>
   </aside>
 
-  <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
+  <input id="photo-input" type="file" accept="image/*" multiple class="hidden" disabled />
 
-  <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+  <div id="photo-modal" class="photo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title" aria-hidden="true">
     <div class="photo-modal-card">
       <div class="photo-modal-header">
         <strong id="photo-modal-title">星河照片挂件</strong>
