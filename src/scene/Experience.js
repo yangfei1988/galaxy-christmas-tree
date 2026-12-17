@@ -325,7 +325,7 @@ export class Experience {
       const p=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.025,6,6),sparkleMat);
       p.position.set(-1.2-Math.random()*2,.4+Math.random()*.8,(Math.random()-.5)*.8);flight.add(p);trail.push(p);
     }
-    flight.scale.setScalar(.88);
+    flight.scale.setScalar(1.18);
     flight.position.set(-18,11.2,-1.8);
     flight.userData={reindeer,trail};
     this.scene.add(flight);
@@ -335,11 +335,18 @@ export class Experience {
   _updateSantaSleigh(dt) {
     if(!this.santaFlight)return;
     const t=this.elapsed;
-    const span=32;
-    this.santaFlight.position.x=-16+((t*2.15)%span);
-    this.santaFlight.position.y=8.0+Math.sin(t*.72)*.32;
-    this.santaFlight.position.z=-1.8+Math.sin(t*.31)*.65;
-    this.santaFlight.rotation.z=Math.sin(t*.72)*.025;
+
+    // Place the sleigh in camera space, in front of the tree. This keeps it
+    // inside the visible frame on both wide screens and mobile displays.
+    this.camera.updateMatrixWorld();
+    const viewHalfWidth=14*Math.tan(47*Math.PI/360)*this.camera.aspect;
+    const travel=Math.max(1.0,viewHalfWidth-4.9);
+    const screenX=-travel+((t*1.7)%(travel*2));
+    const cameraPoint=new THREE.Vector3(screenX,2.0+Math.sin(t*.9)*.18,-14);
+    this.santaFlight.position.copy(cameraPoint.applyMatrix4(this.camera.matrixWorld));
+    this.santaFlight.quaternion.copy(this.camera.quaternion);
+    this.santaFlight.rotateZ(Math.sin(t*.72)*.025);
+
     for(const deer of this.santaFlight.userData.reindeer){
       deer.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*8+deer.phase+i*Math.PI)*.42;});
       deer.group.position.y=.12+Math.sin(t*4+deer.phase)*.035;
