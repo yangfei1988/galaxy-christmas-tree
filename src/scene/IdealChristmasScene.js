@@ -104,12 +104,16 @@ export class IdealChristmasScene {
     const count=28000, positions=new Float32Array(count*3), starts=new Float32Array(count*3), colors=new Float32Array(count*3), sizes=new Float32Array(count), phases=new Float32Array(count);
     const palette=[new THREE.Color('#ffd98a'),new THREE.Color('#fff2d0'),new THREE.Color('#e9a94d'),new THREE.Color('#8edfff'),new THREE.Color('#b9a7ff')];
     for(let i=0;i<count;i++){
-      const t=Math.random(), y=.45+t*7.25, maxR=(1-t)*2.28+.08;
-      const angle=t*31.5+(Math.random()-.5)*1.9;
-      const r=maxR*Math.sqrt(Math.random());
-      positions[i*3]=Math.cos(angle)*r;
-      positions[i*3+1]=y;
-      positions[i*3+2]=Math.sin(angle)*r;
+      // 八层悬浮星环：以层叠的轨道光环构成树形雕塑，而非实心圆锥粒子树。
+      const layer=Math.floor(Math.random()*8);
+      const layerT=layer/7;
+      const baseRadius=2.42*(1-layerT)+.16;
+      const angle=Math.random()*Math.PI*2;
+      const r=baseRadius+(Math.random()-.5)*.24;
+      const wave=Math.sin(angle*3+layer*.82)*.10;
+      positions[i*3]=Math.cos(angle)*(r+wave);
+      positions[i*3+1]=.52+layer*.94+(Math.random()-.5)*.13;
+      positions[i*3+2]=Math.sin(angle)*(r+wave)*.78;
       const u=Math.random()*Math.PI*2, v=Math.acos(2*Math.random()-1), sr=7+Math.random()*4;
       starts[i*3]=sr*Math.sin(v)*Math.cos(u);
       starts[i*3+1]=4+sr*Math.cos(v);
