@@ -293,7 +293,7 @@ export class Experience {
       }
       const harness=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,6,16),gold);harness.position.set(.35,.82,0);harness.rotation.y=Math.PI/2;deer.add(harness);
       if(i===0){const nose=new THREE.Mesh(sphere,noseRed);nose.scale.set(.075,.075,.075);nose.position.set(.91,1.22,0);head.add(nose);}
-      deer.position.set(2.65-i*1.02,.12,(i%2?-.25:.25));deer.scale.setScalar(.76);flight.add(deer);
+      deer.position.set(2.65-i*1.02,.12,(i%2?-.25:.25));deer.scale.setScalar(.76);deer.userData.interactionType='deer';flight.add(deer);
       reindeer.push({group:deer,legs,phase:i*.9});
     }
 
@@ -316,7 +316,7 @@ export class Experience {
     }
     const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.46),gold);seat.position.set(-.18,.72,0);sleigh.add(seat);
 
-    const santa=new THREE.Group();santa.position.set(-.18,.93,0);sleigh.add(santa);
+    const santa=new THREE.Group();santa.position.set(-.18,.93,0);santa.userData.interactionType='santa';sleigh.add(santa);this.santaCharacter=santa;
     const coat=new THREE.Mesh(sphere,red);coat.scale.set(.34,.43,.29);santa.add(coat);
     const belt=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,7,20),gold);belt.position.y=-.12;belt.scale.set(1,.62,1);santa.add(belt);
     const face=new THREE.Mesh(sphere,skin);face.scale.set(.22,.24,.20);face.position.set(.08,.42,0);santa.add(face);
@@ -325,8 +325,8 @@ export class Experience {
     const hat=new THREE.Mesh(new THREE.ConeGeometry(.18,.43,12),red);hat.position.set(.04,.75,0);hat.rotation.z=-.28;santa.add(hat);
     const brim=new THREE.Mesh(new THREE.TorusGeometry(.17,.055,8,16),cream);brim.position.set(.04,.58,0);santa.add(brim);
     const pom=new THREE.Mesh(sphere,cream);pom.scale.setScalar(.075);pom.position.set(-.02,.98,0);santa.add(pom);
-    const arm=limb(santa,new THREE.Vector3(.08,.12,.22),new THREE.Vector3(.36,.38,.24),.09,red);
-    const glove=new THREE.Mesh(sphere,cream);glove.scale.set(.09,.08,.08);glove.position.set(.37,.39,.24);santa.add(glove);
+    const armPivot=new THREE.Group();armPivot.position.set(.08,.12,.22);santa.add(armPivot);limb(armPivot,new THREE.Vector3(0,0,0),new THREE.Vector3(.28,.26,.02),.09,red);
+    const glove=new THREE.Mesh(sphere,cream);glove.scale.set(.09,.08,.08);glove.position.set(.28,.26,.02);armPivot.add(glove);this.santaArm=armPivot;
 
     // A soft trail of tiny champagne sparkles follows the sleigh.
     const trail=[];
@@ -337,7 +337,7 @@ export class Experience {
     }
     flight.scale.setScalar(1.18);
     flight.position.set(-18, 2.0, -14);
-    flight.userData={reindeer,trail};
+    flight.userData={reindeer,trail,gifts:[],nextGiftAt:12+Math.random()*8};
     this.santaScene.add(flight);
     this.santaFlight=flight;
   }
@@ -370,6 +370,99 @@ export class Experience {
       p.position.y = 0.38 + Math.sin(t * 2.4 + i * 1.7) * 0.22;
       p.material.opacity = 0.28 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3 + i));
     });
+    this.santaFlight.userData.reindeer.forEach((deer)=>{
+      if(deer.group.userData.hopUntil>t) deer.group.position.y+=Math.sin((deer.group.userData.hopUntil-t)*Math.PI*2)*.012;
+    });
+    if(this.santaArm) {
+      const waving=this.santaWaveUntil>t;
+      this.santaArm.rotation.z=waving?Math.sin(t*18)*.72:0;
+    }
+    this._updateSantaGifts(dt);
+  }
+
+  _spawnSantaGift() {
+    const flight = this.santaFlight;
+    if (!flight) return;
+    const gift = new THREE.Group();
+    const colors = [0xc72f42, 0x2d8d68, 0x315fba, 0xd6a84d];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(.48,.42,.42),
+      new THREE.MeshStandardMaterial({color, roughness:.38, metalness:.12})
+    );
+    gift.add(box);
+    const ribbonMat = new THREE.MeshStandardMaterial({color:0xffe4a0,metalness:.58,roughness:.28});
+    const bandA = new THREE.Mesh(new THREE.BoxGeometry(.10,.44,.435),ribbonMat);
+    const bandB = new THREE.Mesh(new THREE.BoxGeometry(.49,.10,.435),ribbonMat);
+    gift.add(bandA,bandB);
+    const bowA = new THREE.Mesh(new THREE.TorusGeometry(.11,.035,7,14,Math.PI*1.7),ribbonMat);
+    bowA.position.y=.25; bowA.rotation.z=.45; gift.add(bowA);
+    const bowB = bowA.clone(); bowB.rotation.z=-.45; gift.add(bowB);
+    gift.position.set(-.45,.35,.15);
+    gift.scale.setScalar(.01);
+    gift.userData = { age:0, life:7.5, velocity:new THREE.Vector3(-.35,1.8,.1), spin:(Math.random()-.5)*2, interactionType:'gift' };
+    flight.add(gift);
+    flight.userData.gifts.push(gift);
+  }
+
+  _updateSantaGifts(dt) {
+    if (!this.santaFlight) return;
+    const data=this.santaFlight.userData;
+    if (this.elapsed >= data.nextGiftAt) {
+      this._spawnSantaGift();
+      data.nextGiftAt=this.elapsed+18+Math.random()*22;
+    }
+    for (let i=data.gifts.length-1;i>=0;i--) {
+      const gift=data.gifts[i], u=gift.userData;
+      u.age+=dt;
+      const p=Math.min(1,u.age/.42);
+      gift.scale.setScalar(.72*Math.sin(p*Math.PI/2));
+      gift.position.x+=u.velocity.x*dt;
+      gift.position.y+=u.velocity.y*dt;
+      u.velocity.y-=1.25*dt;
+      gift.rotation.x+=dt*u.spin;
+      gift.rotation.y+=dt*(1.2+Math.abs(u.spin));
+      if (u.age>u.life || gift.position.y < -2.5) {
+        this.santaFlight.remove(gift);
+        gift.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+        data.gifts.splice(i,1);
+      }
+    }
+  }
+
+  _trySantaInteraction(clientX, clientY) {
+    if (!this.santaFlight) return false;
+    const rect=this.canvas.getBoundingClientRect();
+    this._santaPointerNdc = this._santaPointerNdc || new THREE.Vector2();
+    this._santaPointerNdc.set(
+      ((clientX-rect.left)/rect.width)*2-1,
+      -((clientY-rect.top)/rect.height)*2+1
+    );
+    this._santaRaycaster = this._santaRaycaster || new THREE.Raycaster();
+    this._santaRaycaster.setFromCamera(this._santaPointerNdc,this.santaCamera);
+    const hits=this._santaRaycaster.intersectObject(this.santaFlight,true);
+    let target=null;
+    for(const hit of hits){
+      let node=hit.object;
+      while(node && node!==this.santaFlight && !node.userData.interactionType) node=node.parent;
+      if(node && node.userData.interactionType){target=node;break;}
+    }
+    if(!target) return false;
+    const kind=target.userData.interactionType;
+    if(kind==='santa'){
+      this.santaWaveUntil=this.elapsed+2.4;
+      if(this.onSantaMessage)this.onSantaMessage('🎅 圣诞老人向你挥手啦！');
+    } else if(kind==='deer'){
+      target.userData.hopUntil=this.elapsed+1.1;
+      if(this.onSantaMessage)this.onSantaMessage('🦌 驯鹿开心地跳了起来！');
+    } else if(kind==='gift'){
+      target.userData.velocity.y=2.8;
+      target.userData.velocity.x=-1.2;
+      target.userData.spin+=4;
+      target.userData.life=Math.min(target.userData.life, target.userData.age+2.2);
+      if(this.onSantaMessage)this.onSantaMessage('🎁 礼物正在向你飞来！');
+    }
+    return true;
   }
 
   _initPostprocessing() {
@@ -1106,7 +1199,7 @@ export class Experience {
       const meta = this.pointerDownMeta;
       if (this.dragging.size === 1 && meta && !meta.moved && performance.now() - meta.t < 320) {
         if (e.type === 'pointerup') this.onCanvasTap();
-        let handled = false;
+        let handled = this._trySantaInteraction(e.clientX,e.clientY);
         if (
           this.photoWall.shouldRender() &&
           (this.mode === 'SCATTER' || this.mode === 'FOCUS') &&
