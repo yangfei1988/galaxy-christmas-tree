@@ -231,8 +231,124 @@ export class Experience {
     this.scene.add(this.ribbonMesh.mesh);
     this.scene.add(this.sparkBurst.points);
     this.scene.add(...this.shootingStars.map((star) => star.mesh));
+    this._createSantaSleigh();
     this.photoScene.add(this.treeParticles.starDepthPoints);
     this.photoScene.add(this.photoWall.group);
+  }
+
+
+  _createSantaSleigh() {
+    const flight = new THREE.Group();
+    const reindeer = [];
+    const brown = new THREE.MeshStandardMaterial({ color: 0x79503a, roughness: 0.82 });
+    const warmBrown = new THREE.MeshStandardMaterial({ color: 0xa8754f, roughness: 0.76 });
+    const darkBrown = new THREE.MeshStandardMaterial({ color: 0x38251f, roughness: 0.88 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xf2e6d6, roughness: 0.9 });
+    const red = new THREE.MeshStandardMaterial({ color: 0x9e1f2c, roughness: 0.46, metalness: 0.18 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xd6a84d, metalness: 0.72, roughness: 0.28 });
+    const skin = new THREE.MeshStandardMaterial({ color: 0xf0bd91, roughness: 0.86 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x17151b, roughness: 0.55 });
+    const noseRed = new THREE.MeshStandardMaterial({ color: 0xff334d, emissive: 0xff1735, emissiveIntensity: 1.25 });
+    const sphere = new THREE.SphereGeometry(1, 14, 10);
+    const cylinder = (a,b,len,mat) => new THREE.Mesh(new THREE.CylinderGeometry(b,a,len,8),mat);
+    const limb = (parent,a,b,r,mat) => {
+      const v=new THREE.Vector3().subVectors(b,a), mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,v.length(),7),mat);
+      mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());parent.add(mesh);return mesh;
+    };
+    const antler = (parent, points) => {
+      const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,16,.027,6,false),gold);parent.add(mesh);
+    };
+    for(let i=0;i<4;i++){
+      const deer=new THREE.Group();
+      const torso=new THREE.Mesh(sphere,warmBrown);torso.scale.set(.66,.34,.29);torso.position.set(0,.62,0);deer.add(torso);
+      const chest=new THREE.Mesh(sphere,brown);chest.scale.set(.26,.42,.25);chest.position.set(.43,.78,0);chest.rotation.z=-.32;deer.add(chest);
+      const neck=new THREE.Mesh(sphere,warmBrown);neck.scale.set(.19,.48,.18);neck.position.set(.57,1.02,0);neck.rotation.z=-.42;deer.add(neck);
+      const head=new THREE.Group();head.position.set(.68,1.31,0);head.rotation.z=-.12;deer.add(head);
+      const skull=new THREE.Mesh(sphere,warmBrown);skull.scale.set(.24,.27,.20);head.add(skull);
+      const muzzle=new THREE.Mesh(sphere,cream);muzzle.scale.set(.19,.13,.16);muzzle.position.set(.18,-.12,0);head.add(muzzle);
+      const eye=new THREE.Mesh(sphere,black);eye.scale.set(.035,.045,.025);eye.position.set(.13,.055,.185);head.add(eye);
+      const eye2=eye.clone();eye2.position.z=-.185;head.add(eye2);
+      const ear=new THREE.Mesh(sphere,brown);ear.scale.set(.07,.19,.06);ear.position.set(-.09,.22,.17);ear.rotation.z=-.45;head.add(ear);
+      const ear2=ear.clone();ear2.position.z=-.17;head.add(ear2);
+      antler(head,[[-.03,.22,.10],[-.11,.48,.12],[-.24,.59,.12],[-.27,.77,.12]]);
+      antler(head,[[-.11,.48,.12],[.01,.59,.12],[.07,.76,.12]]);
+      antler(head,[[-.03,.22,-.10],[-.11,.48,-.12],[-.24,.59,-.12],[-.27,.77,-.12]]);
+      antler(head,[[-.11,.48,-.12],[.01,.59,-.12],[.07,.76,-.12]]);
+      const legs=[];
+      for(const x of [-.38,.38]) for(const z of [-.16,.16]){
+        const pivot=new THREE.Group();pivot.position.set(x,.48,z);deer.add(pivot);
+        limb(pivot,new THREE.Vector3(0,0,0),new THREE.Vector3(.02,-.43,0),.055,brown);
+        const hoof=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.12),darkBrown);hoof.position.set(.03,-.43,0);pivot.add(hoof);legs.push(pivot);
+      }
+      const harness=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,6,16),gold);harness.position.set(.35,.82,0);harness.rotation.y=Math.PI/2;deer.add(harness);
+      if(i===0){const nose=new THREE.Mesh(sphere,noseRed);nose.scale.set(.075,.075,.075);nose.position.set(.91,1.22,0);head.add(nose);}
+      deer.position.set(2.65-i*1.02,.12,(i%2?-.25:.25));deer.scale.setScalar(.76);flight.add(deer);
+      reindeer.push({group:deer,legs,phase:i*.9});
+    }
+
+    // Gold reins from the lead team to the sleigh.
+    const reinMat=new THREE.MeshStandardMaterial({color:0xc69a48,metalness:.6,roughness:.35});
+    for(let z of [-.13,.13]){
+      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(2.3,.8,z),new THREE.Vector3(1.3,.55,z),new THREE.Vector3(.1,.45,z)]);
+      flight.add(new THREE.Mesh(new THREE.TubeGeometry(curve,18,.018,5,false),reinMat));
+    }
+
+    const sleigh=new THREE.Group();sleigh.position.set(-.55,.04,0);flight.add(sleigh);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(1.42,.16,.58),red);base.position.set(0,.52,0);sleigh.add(base);
+    const front=new THREE.Mesh(sphere,red);front.scale.set(.18,.30,.31);front.position.set(.7,.68,0);sleigh.add(front);
+    const back=new THREE.Mesh(sphere,red);back.scale.set(.20,.34,.31);back.position.set(-.64,.72,0);sleigh.add(back);
+    for(const z of [-.27,.27]){
+      const railCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.78,.24,z),new THREE.Vector3(-.62,.12,z),new THREE.Vector3(.56,.12,z),new THREE.Vector3(.88,.38,z)]);
+      sleigh.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve,28,.035,7,false),gold));
+      limb(sleigh,new THREE.Vector3(-.5,.48,z),new THREE.Vector3(-.48,.18,z),.025,gold);
+      limb(sleigh,new THREE.Vector3(.48,.48,z),new THREE.Vector3(.53,.18,z),.025,gold);
+    }
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.46),gold);seat.position.set(-.18,.72,0);sleigh.add(seat);
+
+    const santa=new THREE.Group();santa.position.set(-.18,.93,0);sleigh.add(santa);
+    const coat=new THREE.Mesh(sphere,red);coat.scale.set(.34,.43,.29);santa.add(coat);
+    const belt=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,7,20),gold);belt.position.y=-.12;belt.scale.set(1,.62,1);santa.add(belt);
+    const face=new THREE.Mesh(sphere,skin);face.scale.set(.22,.24,.20);face.position.set(.08,.42,0);santa.add(face);
+    const beard=new THREE.Mesh(sphere,cream);beard.scale.set(.22,.22,.21);beard.position.set(.12,.27,0);santa.add(beard);
+    const moustache=new THREE.Mesh(sphere,cream);moustache.scale.set(.13,.07,.13);moustache.position.set(.22,.39,0);santa.add(moustache);
+    const hat=new THREE.Mesh(new THREE.ConeGeometry(.18,.43,12),red);hat.position.set(.04,.75,0);hat.rotation.z=-.28;santa.add(hat);
+    const brim=new THREE.Mesh(new THREE.TorusGeometry(.17,.055,8,16),cream);brim.position.set(.04,.58,0);santa.add(brim);
+    const pom=new THREE.Mesh(sphere,cream);pom.scale.setScalar(.075);pom.position.set(-.02,.98,0);santa.add(pom);
+    const arm=limb(santa,new THREE.Vector3(.08,.12,.22),new THREE.Vector3(.36,.38,.24),.09,red);
+    const glove=new THREE.Mesh(sphere,cream);glove.scale.set(.09,.08,.08);glove.position.set(.37,.39,.24);santa.add(glove);
+
+    // A soft trail of tiny champagne sparkles follows the sleigh.
+    const trail=[];
+    const sparkleMat=new THREE.MeshBasicMaterial({color:0xffdf9d,transparent:true,opacity:.72});
+    for(let i=0;i<34;i++){
+      const p=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.025,6,6),sparkleMat);
+      p.position.set(-1.2-Math.random()*2,.4+Math.random()*.8,(Math.random()-.5)*.8);flight.add(p);trail.push(p);
+    }
+    flight.scale.setScalar(.88);
+    flight.position.set(-18,11.2,-1.8);
+    flight.userData={reindeer,trail};
+    this.scene.add(flight);
+    this.santaFlight=flight;
+  }
+
+  _updateSantaSleigh(dt) {
+    if(!this.santaFlight)return;
+    const t=this.elapsed;
+    const span=38;
+    this.santaFlight.position.x=-19+((t*.82)%span);
+    this.santaFlight.position.y=11.0+Math.sin(t*.72)*.42;
+    this.santaFlight.position.z=-1.8+Math.sin(t*.31)*.65;
+    this.santaFlight.rotation.z=Math.sin(t*.72)*.025;
+    for(const deer of this.santaFlight.userData.reindeer){
+      deer.legs.forEach((leg,i)=>{leg.rotation.z=Math.sin(t*8+deer.phase+i*Math.PI)*.42;});
+      deer.group.position.y=.12+Math.sin(t*4+deer.phase)*.035;
+    }
+    this.santaFlight.userData.trail.forEach((p,i)=>{
+      p.position.x=-1.15-(i%12)*.16;
+      p.position.y=.38+Math.sin(t*2.4+i*1.7)*.22;
+      p.material.opacity=.28+.45*(.5+.5*Math.sin(t*3+i));
+    });
   }
 
   _initPostprocessing() {
@@ -1056,6 +1172,7 @@ export class Experience {
       const pixelScale = (this.renderH * 0.5) / Math.tan((47 * Math.PI) / 360);
       this.compositeMat.uniforms.u_time.value = this.elapsed;
       this._updateTree(dt, pixelScale);
+      this._updateSantaSleigh(dt);
       this.sparkBurst.update(dt, pixelScale);
       for (const star of this.shootingStars) {
         star.update(dt, this.camera, this.introProgress, this.lerpState.ribbonColor);
@@ -1111,6 +1228,7 @@ export class Experience {
     this.treeParticles.dispose();
     this.ribbonMesh.dispose();
     this.sparkBurst.dispose();
+    if(this.santaFlight){this.santaFlight.traverse(o=>{if(o.geometry)o.geometry.dispose();});this.scene.remove(this.santaFlight);}
     for (const star of this.shootingStars) star.dispose();
     this.photoWall.dispose();
     this.photoFireworks.dispose();
