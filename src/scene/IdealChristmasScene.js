@@ -65,7 +65,7 @@ export class IdealChristmasScene {
     this.renderer.setSize(innerWidth,innerHeight,false);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure=1.25;
+    this.renderer.toneMappingExposure=0.88;
     this.scene=new THREE.Scene();
     this.scene.background=new THREE.Color(0x03050d);
     this.scene.fog=new THREE.FogExp2(0x050817,0.018);
@@ -81,9 +81,9 @@ export class IdealChristmasScene {
     this.controls.target.set(0,4.05,0);
     this.controls.autoRotate=true;
     this.controls.autoRotateSpeed=.42;
-    this.scene.add(new THREE.AmbientLight(0x9bb8ff,.55));
-    const key=new THREE.PointLight(0xffc76d,115,35); key.position.set(-4,7,6); this.scene.add(key);
-    const rim=new THREE.PointLight(0x55c9ff,90,32); rim.position.set(5,5,-5); this.scene.add(rim);
+    this.scene.add(new THREE.AmbientLight(0x9bb8ff,.38));
+    const key=new THREE.PointLight(0xffc76d,72,35); key.position.set(-4,7,6); this.scene.add(key);
+    const rim=new THREE.PointLight(0x55c9ff,42,32); rim.position.set(5,5,-5); this.scene.add(rim);
     this.tree=new THREE.Group(); this.scene.add(this.tree);
     this.makeParticles();
     this.makeRibbons();
@@ -92,9 +92,10 @@ export class IdealChristmasScene {
     this.makeGround();
     this.makeSky();
     this.makeSnow();
+    this.makeSantaSleigh();
     this.composer=new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene,this.camera));
-    this.bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1.35,.72,.12);
+    this.bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.42,.48,.42);
     this.composer.addPass(this.bloom);
     this.onResize=()=>this.resize();
     window.addEventListener('resize',this.onResize);
@@ -102,7 +103,7 @@ export class IdealChristmasScene {
   }
   makeParticles() {
     const count=28000, positions=new Float32Array(count*3), starts=new Float32Array(count*3), colors=new Float32Array(count*3), sizes=new Float32Array(count), phases=new Float32Array(count);
-    const palette=[new THREE.Color('#ffd98a'),new THREE.Color('#fff2d0'),new THREE.Color('#e9a94d'),new THREE.Color('#8edfff'),new THREE.Color('#b9a7ff')];
+    const palette=[new THREE.Color('#d6ad68'),new THREE.Color('#f4dfb5'),new THREE.Color('#a96b3c'),new THREE.Color('#8eaa86'),new THREE.Color('#a94d4d')];
     for(let i=0;i<count;i++){
       // 八层悬浮星环：以层叠的轨道光环构成树形雕塑，而非实心圆锥粒子树。
       const layer=Math.floor(Math.random()*8);
@@ -119,9 +120,9 @@ export class IdealChristmasScene {
       starts[i*3+1]=4+sr*Math.cos(v);
       starts[i*3+2]=sr*Math.sin(v)*Math.sin(u);
       const c=palette[Math.random()<.58?0:Math.random()<.45?1:Math.random()<.6?2:Math.random()<.55?3:4];
-      const cc=c.clone().multiplyScalar(.72+Math.random()*.65);
+      const cc=c.clone().multiplyScalar(.42+Math.random()*.34);
       colors.set([cc.r,cc.g,cc.b],i*3);
-      sizes[i]=1.0+Math.random()*3.2;
+      sizes[i]=.55+Math.random()*1.65;
       phases[i]=Math.random()*Math.PI*2;
     }
     const g=new THREE.BufferGeometry();
@@ -135,7 +136,7 @@ export class IdealChristmasScene {
     this.tree.add(this.treeParticles);
   }
   makeRibbons() {
-    const specs=[{r:2.18,y:.5,h:7.35,turns:3.5,color:0xffc76d,opacity:.9,tube:.045},{r:1.72,y:1.0,h:6.6,turns:3.1,color:0x83dfff,opacity:.72,tube:.025},{r:1.25,y:1.45,h:5.9,turns:2.7,color:0xffe6ad,opacity:.8,tube:.022}];
+    const specs=[{r:2.18,y:.5,h:7.35,turns:3.5,color:0xd8ad69,opacity:.48,tube:.026},{r:1.72,y:1.0,h:6.6,turns:3.1,color:0x9b6b46,opacity:.28,tube:.016},{r:1.25,y:1.45,h:5.9,turns:2.7,color:0xe7d1a5,opacity:.36,tube:.014}];
     for(const s of specs){
       const pts=[];
       for(let i=0;i<=360;i++){
@@ -146,26 +147,26 @@ export class IdealChristmasScene {
       const curve=new THREE.CatmullRomCurve3(pts);
       const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,520,s.tube,8,false),new THREE.MeshBasicMaterial({color:s.color,transparent:true,opacity:s.opacity}));
       this.tree.add(mesh);
-      const glow=new THREE.Mesh(new THREE.TubeGeometry(curve,520,s.tube*2.9,6,false),new THREE.MeshBasicMaterial({color:s.color,transparent:true,opacity:.10,blending:THREE.AdditiveBlending,depthWrite:false}));
+      const glow=new THREE.Mesh(new THREE.TubeGeometry(curve,520,s.tube*2.9,6,false),new THREE.MeshBasicMaterial({color:s.color,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false}));
       this.tree.add(glow);
     }
   }
   makeOrbitRings() {
     for(let i=0;i<5;i++){
       const y=.28+i*.12, radius=2.3+i*.22;
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.012+(i%2)*.008,8,180),new THREE.MeshBasicMaterial({color:i%2?0x72cfff:0xffcf77,transparent:true,opacity:.55-i*.055}));
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.012+(i%2)*.008,8,180),new THREE.MeshBasicMaterial({color:i%2?0x72cfff:0xffcf77,transparent:true,opacity:.30-i*.035}));
       ring.rotation.x=Math.PI/2; ring.position.y=y; this.tree.add(ring);
     }
-    const halo=new THREE.Mesh(new THREE.TorusGeometry(3.25,.018,8,220),new THREE.MeshBasicMaterial({color:0x4abfff,transparent:true,opacity:.65}));
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(3.25,.018,8,220),new THREE.MeshBasicMaterial({color:0x9c7948,transparent:true,opacity:.30}));
     halo.rotation.x=Math.PI/2; halo.position.y=.18; this.tree.add(halo);
   }
   makeTopStar() {
     const group=new THREE.Group(); group.position.set(0,8.25,0);
     const geo=new THREE.ExtrudeGeometry(makeStarShape(),{depth:.18,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.06,bevelThickness:.05});
     geo.center();
-    const star=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffe3a0,emissive:0xffa72d,emissiveIntensity:2.2,metalness:.72,roughness:.2}));
+    const star=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xd9b879,emissive:0x9b6b2e,emissiveIntensity:.65,metalness:.72,roughness:.32}));
     star.rotation.z=.12; group.add(star);
-    const glow=new THREE.PointLight(0xffc96b,65,10); group.add(glow);
+    const glow=new THREE.PointLight(0xffc96b,24,10); group.add(glow);
     const aura=new THREE.Mesh(new THREE.SphereGeometry(.42,24,24),new THREE.MeshBasicMaterial({color:0xffd78a,transparent:true,opacity:.18,blending:THREE.AdditiveBlending}));
     group.add(aura); this.tree.add(group); this.topStar=group;
   }
@@ -191,11 +192,60 @@ export class IdealChristmasScene {
     this.sky=new THREE.Points(g,new THREE.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.9,depthWrite:false})); this.scene.add(this.sky);
   }
   makeSnow() {
-    const n=950,p=new Float32Array(n*3),v=new Float32Array(n);
+    const n=1700,p=new Float32Array(n*3),v=new Float32Array(n);
     for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*22;p[i*3+1]=Math.random()*13;p[i*3+2]=(Math.random()-.5)*18;v[i]=.25+Math.random()*.75;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('speed',new THREE.BufferAttribute(v,1));
-    this.snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xc9eaff,size:.055,transparent:true,opacity:.62,depthWrite:false}));this.scene.add(this.snow);
+    this.snow=new THREE.Points(g,new THREE.PointsMaterial({color:0xf3f4f0,size:.105,transparent:true,opacity:.82,depthWrite:false,sizeAttenuation:true}));this.scene.add(this.snow);
   }
+
+  makeSantaSleigh() {
+    const group=new THREE.Group();
+    const red=new THREE.MeshStandardMaterial({color:0x9d2528,roughness:.62,metalness:.12});
+    const darkRed=new THREE.MeshStandardMaterial({color:0x641b22,roughness:.7});
+    const cream=new THREE.MeshStandardMaterial({color:0xf0dfc5,roughness:.82});
+    const brown=new THREE.MeshStandardMaterial({color:0x79502f,roughness:.78});
+    const gold=new THREE.MeshStandardMaterial({color:0xc69a50,metalness:.55,roughness:.4});
+    const black=new THREE.MeshStandardMaterial({color:0x211b1a,roughness:.45});
+    const noseMat=new THREE.MeshBasicMaterial({color:0xc92c28});
+    const sphere=new THREE.SphereGeometry(1,14,12);
+    const cylinder=(a,b,h,mat)=>new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,8),mat);
+    // Two small reindeer silhouettes with branching antlers.
+    for(let d=0;d<2;d++){
+      const deer=new THREE.Group();deer.position.set(-2.15+d*1.25,0,d===0?-.12:.12);
+      const body=new THREE.Mesh(sphere,brown);body.scale.set(.68,.34,.3);body.position.y=.05;deer.add(body);
+      const neck=new THREE.Mesh(cylinder(.16,.24,.62,brown));neck.position.set(.42,.38,0);neck.rotation.z=-.42;deer.add(neck);
+      const head=new THREE.Mesh(sphere,brown);head.scale.set(.28,.25,.24);head.position.set(.67,.72,0);deer.add(head);
+      const muzzle=new THREE.Mesh(sphere,cream);muzzle.scale.set(.16,.11,.16);muzzle.position.set(.87,.65,0);deer.add(muzzle);
+      if(d===0){const nose=new THREE.Mesh(sphere,noseMat);nose.scale.set(.075,.075,.075);nose.position.set(.99,.68,0);deer.add(nose);}
+      for(let leg=0;leg<4;leg++){const l=new THREE.Mesh(cylinder(.045,.065,.48,brown));l.position.set((leg<2?.38:-.38),-.30,leg%2?.17:-.17);l.rotation.z=(leg<2?-.12:.12);deer.add(l);}
+      for(let side of [-1,1]){
+        const antler=new THREE.Group();antler.position.set(.58,.91,side*.12);
+        const stem=new THREE.Mesh(cylinder(.035,.05,.48,gold));stem.position.y=.22;stem.rotation.z=-.18;antler.add(stem);
+        const tine1=new THREE.Mesh(cylinder(.022,.032,.25,gold));tine1.position.set(-.09,.38,0);tine1.rotation.z=.65;antler.add(tine1);
+        const tine2=new THREE.Mesh(cylinder(.02,.03,.22,gold));tine2.position.set(.06,.48,0);tine2.rotation.z=-.45;antler.add(tine2);
+        deer.add(antler);
+      }
+      group.add(deer);
+    }
+    // Harness lines.
+    for(let z of [-.08,.08]){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.2,6),gold);rope.position.set(-.65,.1,z);rope.rotation.z=Math.PI/2;group.add(rope);}
+    // Sleigh runners and body.
+    const runner1=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,8,32,Math.PI),gold);runner1.rotation.z=Math.PI;runner1.position.set(1.55,-.34,.16);runner1.scale.set(1.65,.7,1);group.add(runner1);
+    const runner2=runner1.clone();runner2.position.z=-.16;group.add(runner2);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,.16,.62),darkRed);base.position.set(1.55,-.05,0);group.add(base);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.9,.42,.55),red);seat.position.set(1.48,.22,0);group.add(seat);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(.16,.78,.58),red);back.position.set(1.02,.43,0);group.add(back);
+    // Santa: red coat, white beard and hat.
+    const coat=new THREE.Mesh(sphere,red);coat.scale.set(.34,.48,.32);coat.position.set(1.55,.72,0);group.add(coat);
+    const belt=new THREE.Mesh(new THREE.BoxGeometry(.55,.09,.08),gold);belt.position.set(1.55,.56,.29);group.add(belt);
+    const face=new THREE.Mesh(sphere,cream);face.scale.set(.25,.27,.24);face.position.set(1.55,1.25,0);group.add(face);
+    const beard=new THREE.Mesh(sphere,cream);beard.scale.set(.22,.19,.2);beard.position.set(1.55,1.06,.12);group.add(beard);
+    const hat=new THREE.Mesh(new THREE.ConeGeometry(.22,.48,12),red);hat.position.set(1.55,1.58,0);hat.rotation.z=-.22;group.add(hat);
+    const pom=new THREE.Mesh(sphere,cream);pom.scale.set(.09,.09,.09);pom.position.set(1.48,1.83,0);group.add(pom);
+    group.scale.setScalar(.72);group.position.set(-17,9,0);
+    this.scene.add(group);this.sleigh=group;
+  }
+
   burst(x=0,y=6.2,z=0) {
     const count=680, p=new Float32Array(count*3), v=new Float32Array(count*3), colors=new Float32Array(count*3), c=new THREE.Color([0xffd477,0x77d8ff,0xff8fd1,0xc5a4ff][Math.floor(Math.random()*4)]);
     for(let i=0;i<count;i++){
@@ -219,7 +269,8 @@ export class IdealChristmasScene {
     this.intro=Math.min(1,this.intro+dt*.22);
     this.particleMaterial.uniforms.uTime.value=this.elapsed;
     this.particleMaterial.uniforms.uIntro.value=this.intro;
-    this.tree.rotation.y+=dt*.055;
+    this.tree.rotation.y+=dt*.035;
+    if(this.sleigh){this.sleigh.position.x=((this.elapsed*.82+17)%34)-17;this.sleigh.position.y=9.0+Math.sin(this.elapsed*1.25)*.22;this.sleigh.rotation.z=Math.sin(this.elapsed*.8)*.025;}
     this.topStar.rotation.y= Math.sin(this.elapsed*.55)*.22;
     this.topStar.rotation.z=Math.sin(this.elapsed*.7)*.08;
     this.sky.rotation.y= this.elapsed*.003;
